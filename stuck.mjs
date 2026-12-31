@@ -1,0 +1,11 @@
+// Plays many fast rounds of every map with two AI players and reports any that never finish.
+import { makeActor, stepActor, botInput, knock } from './src/sim.js'; import { MAPS, useMap, map, toFlag, WALLS } from './src/course.js';
+const N = +process.argv[2] || 20, only = process.argv[3];
+MAPS.forEach((M, mi) => { if (only && only !== M.id) return; useMap(mi); let bad = 0, tot = 0, st = 0; const c = {}, t0 = performance.now(); const note = [];
+  for (let g = 0; g < N; g++) { const A = [makeActor(3), makeActor(4)], done = [0, 0], log = [[], []]; let T = 0;
+    for (; T < 360 && !(done[0] && done[1]); T += 1 / 60) A.forEach((a, i) => { const o = A[1 - i];
+      stepActor(a, botInput(a, [{ x: o.x, z: o.z, yaw: o.yaw, mode: o.mode, shield: o.shield > 0 ? 1 : 0 }], 1 / 60), 1 / 60, T, (n) => { log[i].push(n); c[n] = (c[n] || 0) + 1; const dx = o.x - a.x, dz = o.z - a.z, d = Math.hypot(dx, dz), open = o.shield <= 0 && !o.dunk && o.stun <= 0; if (n === 'punch' && d < 5) a.yaw = Math.atan2(dx, dz); if (n === 'strike' && d < 2 && (dx * Math.sin(a.yaw) + dz * Math.cos(a.yaw)) / d > 0.55) { a.landed = true; c.landed = (c.landed || 0) + 1; if (open) knock(o, dx, dz); } if ((n === 'throw' || n === 'summon') && Math.random() < .5 && open) knock(o, dx, dz); });
+      if (![a.x, a.y, a.z, a.ball.x, a.ball.y, a.ball.z].every(Number.isFinite)) throw new Error('NaN ' + M.id + log[i].slice(-5));
+      if (a.holed && !done[i]) { done[i] = T; tot += T; st += a.strokes; } });
+    A.forEach((a, i) => { if (!done[i]) { bad++; if (note.length < 3) note.push(`  me ${a.x.toFixed(1)},${a.z.toFixed(1)} m${a.mode} ball ${a.ball.x.toFixed(1)},${a.ball.y.toFixed(1)},${a.ball.z.toFixed(1)} rest ${a.ball.rest} strokes ${a.strokes} to ${JSON.stringify(a.bot.to)} ${log[i].slice(-8)}`); } }); }
+  console.log(M.id, 'rows', map.rows.map(r => `${r.x.toFixed(0)},${r.z.toFixed(0)}`).join(' '), 'unfinished', bad, '/', N * 2, 'avg', (tot / (N * 2 - bad)).toFixed(0) + 's', (st / (N * 2 - bad)).toFixed(1), 'strokes; route', toFlag(0, 0).toFixed(0), 'cops', map.cops.map(r => `${r.x.toFixed(0)},${r.z.toFixed(0)}`).join(' '), 'boxes', map.boxes.length, ((performance.now() - t0) / 1000).toFixed(1) + 's', JSON.stringify(c)); note.forEach(n => console.log(n)); });

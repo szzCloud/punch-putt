@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Punch Putt</title>
+<style>
+@font-face{font-family:Lilita;src:url(data:font/woff2;base64,__FONT__) format("woff2")}
+:root{--ink:#1d1630;--pink:#ff2f7d;--yel:#ffc61a;--teal:#00a7c7;--paper:#fffaf0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#7fdcff;color:var(--ink);font:600 16px/1.4 ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+h1,h2,button,.big,.plate,#power b{font-family:Lilita,system-ui,sans-serif;font-weight:400}
+[hidden]{display:none!important}
+.panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:max(20px,env(safe-area-inset-top)) clamp(16px,6vw,90px);overflow:auto;touch-action:pan-y}
+.card{background:var(--paper);border-radius:26px;padding:26px;width:min(430px,100%);margin:auto 0;box-shadow:0 10px 0 rgba(29,22,48,.22)}
+h1{font-size:clamp(44px,12vw,64px);line-height:1;color:var(--pink);letter-spacing:-.5px}h1 span{color:var(--teal)}
+h2{font-size:30px;line-height:1.1}
+.sub{margin:6px 0 12px;max-width:34ch}
+label{display:block;margin:12px 0 5px}
+input{width:100%;font:inherit;font-size:18px;color:var(--ink);padding:11px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;user-select:text;-webkit-user-select:text}
+button{font-size:20px;line-height:1.1;border:0;border-radius:14px;padding:13px 18px;color:var(--ink);background:var(--yel);box-shadow:0 5px 0 #c98f00;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #c98f00}
+button.alt{background:#d8f4fa;box-shadow:0 5px 0 #8fc9d6}button.alt:active{box-shadow:0 1px 0 #8fc9d6}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:14px}.row>*{flex:1;min-width:0}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{box-shadow:none;border:3px solid transparent;padding:0;width:46px;height:46px;border-radius:50%;background-clip:padding-box}.sw button[aria-pressed=true]{border-color:var(--ink)}
+.hats button{width:auto;height:auto;padding:8px 12px;border-radius:12px;background:#ffe9c4;font-size:16px}
+#start{margin-top:16px}
+#err{color:#b3103f;margin-top:14px}
+.plate{background:var(--yel);border:4px solid var(--ink);border-radius:12px;font-size:clamp(28px,8vw,40px);letter-spacing:3px;text-align:center;padding:8px;margin:12px 0;user-select:all;-webkit-user-select:all}
+ul{list-style:none;padding:0;margin:12px 0}li{display:flex;align-items:center;gap:10px;padding:6px 0}li i{width:22px;height:22px;border-radius:50%;flex:none}li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:14px;font-size:15px}.keys b{color:#b8125a}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 0 rgba(29,22,48,.65),0 0 6px rgba(29,22,48,.45)}
+#top{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;font-family:Lilita;font-size:24px;line-height:1.15}#top small{display:block;font-size:17px}
+#board{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;width:210px;margin:0;padding:6px 12px;border-radius:14px;background:rgba(29,22,48,.5)}#board li{padding:2px 0;gap:8px}#board i{width:14px;height:14px}
+#feed{position:absolute;left:16px;top:96px;width:min(340px,60vw);font-size:16px}#feed p{transition:opacity .5s}
+#mid{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(40px,9vw,92px);line-height:1}
+#hint{position:absolute;left:12%;right:12%;bottom:112px;text-align:center;font-size:19px}
+#power{position:absolute;left:50%;bottom:62px;width:min(360px,64vw);height:34px;transform:translateX(-50%);border:4px solid var(--ink);border-radius:18px;background:var(--paper);overflow:hidden}#power div{height:100%;width:100%;transform-origin:0;background:linear-gradient(90deg,#33d17a,#ffd43b 55%,#ff2f55)}
+#ammo{position:absolute;right:16px;bottom:20px;text-align:right;font-family:Lilita;font-size:20px}
+#ammo img{width:92px;height:92px;border-radius:50%;border:4px solid var(--ink);display:block;margin-left:auto}#ammo img[hidden]{display:none}#ammo b{position:absolute;right:0;top:64px;font-weight:400;font-size:24px}#ammo span{display:block;margin-top:6px}#tThrow{padding:0;overflow:visible}#tThrow img{width:100%;height:100%;border-radius:50%;display:block}#tThrow img[hidden]{display:none}#tThrow b{position:absolute;right:-4px;top:-6px;font-weight:400;font-size:20px;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 4px var(--ink)}#tThrow:not(.has) img{opacity:.75}#tThrow.has{animation:have .5s}@keyframes have{40%{transform:scale(1.22)}}#touch #tThrow:disabled{opacity:.55;background:repeating-linear-gradient(45deg,#ffffff66 0 8px,#ffffff33 8px 16px)}
+#warn{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:max-content;max-width:min(520px,60vw);background:#e8262e;color:#fff;font:22px/1.15 Lilita,sans-serif;text-align:center;text-shadow:none;padding:9px 18px;border:4px solid var(--ink);border-radius:18px;animation:warn .5s infinite alternate}@keyframes warn{to{background:#b3103f}}@media(prefers-reduced-motion:reduce){#warn{animation:none}}@media(max-height:560px){#warn{font-size:17px;top:64px;max-width:44vw;padding:6px 12px}}@media(orientation:portrait) and (max-width:600px){#warn{font-size:18px;top:118px;max-width:86vw}}
+#arrow{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-family:Lilita;font-size:20px}#arrow svg{width:30px;height:30px}
+#splat{position:absolute;inset:0;transition:opacity .8s}
+#arrow{pointer-events:none}.touch #arrow{pointer-events:auto;bottom:max(12px,env(safe-area-inset-bottom));background:rgba(29,22,48,.62);padding:7px 16px 7px 10px;border-radius:24px;min-height:44px}
+#touch{position:fixed;inset:0;pointer-events:none;--r:max(18px,env(safe-area-inset-right));--b:max(18px,env(safe-area-inset-bottom))}#touch button{position:absolute;pointer-events:auto;border-radius:50%;padding:0;width:72px;height:72px;font-size:17px;border:3px solid var(--ink);opacity:.95;touch-action:none}
+#touch #tMain{right:var(--r);bottom:var(--b);width:112px;height:112px;font-size:24px;background:#ff5a6e;box-shadow:0 5px 0 #b32440;color:#fff}#touch #tMain.putt{background:var(--yel);box-shadow:0 5px 0 #c98f00;color:var(--ink)}
+#tThrow{right:calc(var(--r) + 122px);bottom:var(--b)}#tJump{right:calc(var(--r) + 20px);bottom:calc(var(--b) + 124px)}#touch #tPunch{right:calc(var(--r) + 106px);bottom:calc(var(--b) + 84px);background:#ff5a6e;color:#fff;box-shadow:0 5px 0 #b32440}
+#stick{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(29,22,48,.4);left:max(22px,env(safe-area-inset-left));bottom:26px;opacity:.75}#stick.on{opacity:1}#stick i{position:absolute;left:29px;top:29px;width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.touch #ammo{right:calc(max(18px,env(safe-area-inset-right)) + 122px);bottom:calc(max(18px,env(safe-area-inset-bottom)) - 14px);font-size:15px;line-height:1;text-align:center;width:72px;white-space:nowrap;display:none}
+.touch #feed.low{visibility:hidden}.touch #hint{bottom:70px;left:24%;right:36%;font-size:17px;line-height:1.2}.touch #power{bottom:auto;top:64px;height:26px;width:min(300px,44vw)}.touch #board{font-size:14px;width:168px;padding:4px 10px}.touch #feed{font-size:14px;top:78px;width:38vw}
+#menuBtn{position:fixed;left:16px;bottom:16px;font-size:15px;padding:8px 12px;opacity:.9}.touch #menuBtn{bottom:auto;top:max(12px,env(safe-area-inset-top));left:calc(50% - 34px);min-height:40px}
+.maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.maps button{padding:0 0 6px;font-size:14px;overflow:hidden;background:#fff;box-shadow:none;border:3px solid #d9cfb8;border-radius:12px}.maps button[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}.maps button:disabled{opacity:1}.maps canvas{position:static;width:100%;height:auto;display:block;margin-bottom:5px}
+#mapT,#mapT2{margin:10px 0 8px}#load{position:fixed;inset:0;display:grid;place-items:center;font:28px Lilita,sans-serif;background:#7fdcff}
+@media(orientation:portrait){.touch #menuBtn{left:118px}.touch #hint{left:8%;right:8%;bottom:auto;top:30%}.touch #arrow{left:18px;transform:none;bottom:170px}.touch #power{top:92px;width:70vw}.touch #feed{top:130px;width:60vw}}
+@media(max-height:560px){.panel{align-items:flex-start;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}.card{padding:16px 20px}#mid{top:16%}h1{font-size:44px}.sub{margin:2px 0 6px}label{margin:8px 0 4px}#feed{top:78px}}
+@media(max-height:560px) and (min-width:600px){.card.two{width:100%;max-width:880px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}.plate{margin:6px 0 10px;padding:4px;font-size:30px}li{padding:3px 0}}
+#deal{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(380px,92vw);background:var(--paper);border:4px solid var(--ink);border-radius:20px;padding:8px 10px;text-align:center;z-index:2;touch-action:none;cursor:pointer}#deal h2{font-size:20px}#deal canvas{width:100%;display:block;border-radius:12px;border:3px solid var(--ink);margin:6px 0 4px}#deal p{font-size:16px;line-height:1.2}
+#pStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 4px}#pStats div{background:#ffe9c4;border-radius:12px;padding:8px 6px;text-align:center}#pStats b{display:block;font:24px/1.1 Lilita,sans-serif}#pStats span{display:block;font-size:12.5px;line-height:1.2;margin-top:3px}
+.sheet{margin:2px 0 6px}.sheet li{padding:3px 0;border-bottom:2px solid #f0e4cc}.sheet small{font-size:14px}.sheet b{min-width:52px;text-align:right}.sheet .good{color:#0b7a43}.sheet .bad{color:#b3103f}.sheet .out{color:#6b6280}#profile h2{overflow-wrap:anywhere}#profile .plate{letter-spacing:4px}#pMsg{margin-top:10px}#prof{width:100%;margin-top:12px}#saved,#back{margin:8px 0;color:#0b6a3b}
+@media(max-height:560px) and (orientation:landscape){#deal{width:min(300px,46vw);padding:5px 8px;top:max(6px,env(safe-area-inset-top))}#deal h2{font-size:16px}#deal p{font-size:14px}}
+@media(max-height:560px) and (min-width:600px){#pStats{margin-top:0}}
+@media(max-width:420px){#pStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.solo #create,.solo #joinBox{display:none}</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="hud" hidden>
+  <div id="splat" style="opacity:0"></div>
+  <div id="top"><span id="clock"></span><small id="strokes"></small></div>
+  <ul id="board"></ul><div id="feed" aria-live="polite"></div>
+  <div id="mid" class="big"></div><div id="hint"></div>
+  <div id="warn" role="alert" hidden></div>
+  <div id="power" hidden><div></div></div>
+  <div id="arrow"><svg viewBox="0 0 30 30"><path d="M15 2 27 26 15 20 3 26Z" fill="#ffc61a" stroke="#1d1630" stroke-width="2.5" stroke-linejoin="round"/></svg><span></span></div>
+  <div id="ammo"><img alt="" hidden><b></b><span></span></div>
+</div>
+<div id="deal" hidden><h2 id="dealT"></h2><canvas id="dealC"></canvas><p id="dealH"></p></div>
+<div id="touch" hidden><div id="stick"><i></i></div>
+  <button id="tMain">Punch</button><button id="tPunch" hidden>Punch</button>
+  <button id="tThrow" class="alt" aria-label="Use your power"><img alt="" hidden><b></b></button><button id="tJump" class="alt">Jump</button></div>
+<button id="menuBtn" class="alt" hidden>Leave</button>
+
+<div id="load">Setting up the course…</div>
+<div class="panel" id="menu" hidden><div class="card two">
+  <div><h1>Punch <span>Putt</span></h1>
+  <p class="sub">Mini golf for up to 6. Chase your ball to the flag and knock everyone else over on the way.</p>
+  <label for="name">Your name</label><input id="name" maxlength="14" autocomplete="off" spellcheck="false">
+  <p id="note" hidden></p>
+  <div class="row"><button id="create">Create a room</button><button id="solo" class="alt">Play against AI</button></div><button id="prof" class="alt">My profile and scores</button></div>
+  <div><div id="joinBox"><label for="code">Got a room code?</label>
+  <div class="row" style="margin-top:0"><input id="code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="5 characters"><button id="join">Join room</button></div></div>
+  <label>Outfit</label><div class="sw" id="looks"></div>
+  <label>Hat</label><div class="sw hats" id="hats"></div>
+  <p id="err" role="alert" hidden></p></div>
+</div></div>
+
+<div class="panel" id="lobby" hidden><div class="card two">
+  <div><h2 id="lobbyT">Your room is open</h2>
+  <div class="plate" id="plate"></div>
+  <button id="copy" class="alt" style="width:100%">Copy invite</button>
+  <ul id="roster"></ul><p id="back" role="status" hidden></p>
+  <div id="ai"><label>AI players</label><div class="sw hats" id="aiN"><button>None</button><button>1</button><button>2</button></div></div>
+  <button id="start" style="width:100%">Start the game</button><p id="wait">Waiting for the host to start.</p></div>
+  <div><p id="mapT"></p><div class="maps" id="maps"></div>
+  <div class="keys" id="keys"><b>WASD</b><span>Run</span><b>Mouse</b><span>Look and aim (or Left and Right arrows)</span><b>Hold click / E</b><span>Putt when you’re at your ball. Let go to hit.</span><b>Click / F</b><span>Punch. It’s slow to wind up and you stumble if you miss, so time it.</span><b>Boxes</b><span>Run through a ? box for slippers, a helper, a dog or a taxi. You get one per row each round. Far behind? You might get a tow truck or rush hour to drag the leader back.</span><b>Police</b><span>Roll into their circle and they keep your ball until you win a little bribe game.</span><b>Right click / Q</b><span>Use your power. For things you throw, hold it, aim with the mouse, and let go. Aim ahead of people who are running.</span><b>Space</b><span>Jump</span></div>
+  <div class="row"><button id="leave" class="alt">Leave room</button></div></div>
+</div></div>
+
+<div class="panel" id="results" hidden><div class="card two">
+  <div><h2 id="winT"></h2><ul id="rows"></ul><p id="saved"></p></div>
+  <div><p id="mapT2"></p><div class="maps" id="maps2"></div>
+  <button id="again" style="width:100%;margin-top:14px">Play next map</button><p id="wait2">Waiting for the host to start the next round.</p>
+  <div class="row"><button id="leave2" class="alt">Leave room</button></div></div>
+</div></div>
+<div class="panel" id="profile" hidden><div class="card two">
+  <div><h2 id="pName"></h2>
+  <div class="plate" id="pCode"></div>
+  <p>This is your player code. Keep it private: anyone who has it can play as you.</p>
+  <p id="pNote" hidden>This page can’t save between visits. Copy a full backup before you close it.</p>
+  <div class="row"><button id="pCopy" class="alt">Copy code</button><button id="pBackup" class="alt">Copy full backup</button></div>
+  <label for="pIn">Playing on another phone? Enter your code or backup</label>
+  <div class="row" style="margin-top:0"><input id="pIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"><button id="pUse">Use it</button></div>
+  <p id="pMsg" role="status"></p>
+  <div class="row"><button id="pBack" class="alt">Back</button></div></div>
+  <div><div id="pStats"></div><p id="pEmpty">Finish a round and your scores show up here.</p>
+  <label id="pFriendsT">You and your friends</label><ul class="sheet" id="pFriends"></ul>
+  <label id="pLogT">Last rounds</label><ul class="sheet" id="pLog"></ul>
+  <label id="pBestT">Best rounds</label><ul class="sheet" id="pBest"></ul></div>
+</div></div>
+<script>__SCRIPT__</script>
+</body>
+</html>

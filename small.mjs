@@ -1,0 +1,5 @@
+// Phone layouts: picker, lobby, power slot
+import { createRequire } from 'node:module'; const { chromium, devices } = createRequire('/root/pw/')('playwright');
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+await Promise.all([['a', 'iPhone SE landscape'], ['b', 'iPhone 14']].map(async ([n, d]) => { const c = await b.newContext({ ...devices[d], deviceScaleFactor: 1, defaultBrowserType: undefined }), p = await c.newPage(); await p.goto('file://' + process.cwd() + '/dist/index.html?test&noloop'); await p.waitForFunction('window.__pp'); await p.tap('#solo'); await p.tap('#maps button:nth-child(10)'); await p.evaluate('__pp.render(.016)'); await p.screenshot({ path: `/tmp/s-${n}0.png` }); await p.tap('#start'); await p.evaluate("__pp.t0-=5;for(let i=0;i<20;i++)__pp.step(.016);__pp.give('helper');for(let i=0;i<20;i++)__pp.step(.016);__pp.render(.016);__pp.render(.016)"); await p.screenshot({ path: `/tmp/s-${n}1.png` }); }));
+await b.close();

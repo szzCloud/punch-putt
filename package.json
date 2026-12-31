@@ -1,0 +1,19 @@
+{
+  "name": "punch-putt",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "@fontsource/lilita-one": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "peer": "^1.0.2",
+    "peerjs": "^1.5.5",
+    "three": "^0.188.0"
+  }
+}

@@ -1,0 +1,7 @@
+// Landmark views of the Mumbai maps
+import { createRequire } from 'node:module'; const { chromium } = createRequire('/root/pw/')('playwright');
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 800, height: 450 } }); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 500)));
+await p.goto('file://' + process.cwd() + '/dist/index.html?test&noloop'); await p.waitForFunction('window.__pp'); await p.click('#solo');
+const V = { 6: [[0, 3, 4, 0, 5, -24], [12, 7, -30, -30, 6, -44]], 7: [[-20, 5, -88, -14, 8, -122]], 8: [[14, 9, 6, 0, 1, -34]], 9: [[-16, 7, 8, 4, 8, -30]], 10: [[3, 5, 6, 0, 3, -30]] };
+for (const i in V) { await p.evaluate(`__pp.chooseMap(${i})`); await p.waitForTimeout(500); for (const [k, v] of V[i].entries()) { await p.evaluate(`document.querySelectorAll('.panel').forEach(x=>x.style.display='none');__pp.render(.016);__pp.cam.position.set(${v.slice(0, 3)});__pp.cam.lookAt(${v.slice(3)});__pp.renderer.render(__pp.scene,__pp.cam)`); await p.screenshot({ path: `/tmp/view-${i}${k}.jpg`, type: 'jpeg', quality: 80 }); } }
+await p.evaluate(`document.body.innerHTML='<div style="display:flex;background:#345">'+Object.values(__pp.icons).map(u=>'<img width=130 src="'+u+'">').join('')+'</div>'`); await p.screenshot({ path: '/tmp/icons.jpg', type: 'jpeg', clip: { x: 0, y: 0, width: 800, height: 150 } }); await b.close();
